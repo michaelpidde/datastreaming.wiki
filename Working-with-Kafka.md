@@ -65,3 +65,9 @@ The dashes indicate that there is no currently no active consumer in this group 
 If you wanted to reprocess the events before they get purged at the end of the retention period, you could reset the current offset to 0, or you could start up a consumer under a different group name (such as customer-consumer-reprocess). 
 
 The latter option also illustrates how you can have different subscribers (consumer groups) reading the same topic but tracking their offsets separately. This allows the same messages to be processed in different ways - for example, checking the before/after state of different database fields and triggering different actions based on them. This is an effective way to remove database triggers and convert them to streamed events.
+
+# Error Handling
+There are three primary failure mechanisms, the choice of which depends on your use-case.
+1. "Fail fast" - allow the consumer to exit on error. This prevents the offset from being incremented; when the issue causing the exception is fixed, the consumer will continue processing where the offset left off, therefore removing the need for resetting the offset to an earlier number.
+1. Retry the message - this mechanism is useful in cases where network latency could prevent the completion of message processing, for example a timed out request to a third-party REST API.
+1. Send to a Dead Letter Queue (failure queue) - in this case, the message is inserted into another topic and the consumer moves on to subsequent messages. This method is useful when message processing has potential side effects particular to singular messages but not all messages. The dead letter messages can be manually assessed and reprocessed when ready.
