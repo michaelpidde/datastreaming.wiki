@@ -3,7 +3,7 @@ Debezium uses connectors to define user-specific connection details to resources
 # Considerations
 My connector lists the tables that I want to transfer events for: `"table.include.list": "dbo.customer,dbo.product,dbo.order"`
 
-You can define separate connectors per table depending on the requirements of your use-case. For example, I am also setting `"snapshot.mode": "never"` which prevents Debezium from sending events containing the initial state of the tables (meaning if you have a table with 100 rows and you start the Debezium service, it will send events for the starting state of those 100 rows if it has not already done so). 
+You can define separate connectors per table depending on the requirements of your use-case. For example, I am also setting `"snapshot.mode": "schema_only"` which prevents Debezium from sending events containing the initial state of the tables (meaning if you have a table with 100 rows and you start the Debezium service, it will send events for the starting state of those 100 rows if it has not already done so). 
 
 Different use-cases may want that initial snapshot, for example to use the events to do an initial seeding or true-up of other resources. In my case, I only want to process new events that come in after the Debezium service starts.
 
